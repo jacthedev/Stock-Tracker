@@ -1,4 +1,11 @@
+import os
 from shelf import Shelf
+
+
+def clear_file():
+    if os.path.exists("shelf.json"):
+        os.remove("shelf.json")
+
 
 # test 1: add works
 shelf = Shelf()
@@ -19,4 +26,32 @@ try:
 except ValueError:
     pass
 
+# test 4: save and load
+clear_file()
+shelf = Shelf()
+shelf.add("kiwi", 3)
+shelf.save()
+later = Shelf()
+later.load()
+assert later.items == shelf.items
+
+# test 5: the history survives a reload
+clear_file()
+shelf = Shelf()
+shelf.add("kiwi", 3)
+shelf.save()
+later = Shelf()
+later.load()
+later.undo()
+assert later.items == {"kiwi": 0}
+
+# test 6: a damaged file doesn't crash load
+with open("shelf.json", "w") as f:
+    f.write('{"items": {"kiwi": 3')
+shelf = Shelf()
+shelf.load()
+assert shelf.items == {}
+assert shelf.history == []
+
+clear_file()
 print("all tests passed")
